@@ -1,0 +1,39 @@
+# Temporary: mirrors the release-assets job of gravitl/devops netmakerPrerelease.yml,
+# but builds the current branch instead of gravitl/netmaker@develop.
+# No docker push, no fileserver copy. Do not merge.
+name: Test Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "test version tag"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Tag
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@users.noreply.github.com"
+          git tag -f ${{ inputs.version }}
+          git push origin ${{ inputs.version }}
+      - name: Setup go
+        uses: actions/setup-go@v4
+        with:
+          go-version: 1.23
+      - name: GoReleaser
+        uses: goreleaser/goreleaser-action@v4
+        with:
+          args: release --clean --release-notes release.md -f .goreleaser.prerelease.yaml
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
