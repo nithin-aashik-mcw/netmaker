@@ -4,11 +4,11 @@
 name: Test Release
 
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "test version tag"
-        required: true
+  push:
+    branches: [test/release-windows-arm64]
+
+env:
+  VERSION: v1.8.1-arm64test.1
 
 permissions:
   contents: write
@@ -25,8 +25,8 @@ jobs:
         run: |
           git config --global user.name "github-actions"
           git config --global user.email "github-actions@users.noreply.github.com"
-          git tag -f ${{ inputs.version }}
-          git push origin ${{ inputs.version }}
+          git tag -f ${{ env.VERSION }}
+          git push origin ${{ env.VERSION }}
       - name: Setup go
         uses: actions/setup-go@v4
         with:
