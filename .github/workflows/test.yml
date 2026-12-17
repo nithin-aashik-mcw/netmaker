@@ -41,6 +41,8 @@ jobs:
 
   nmctl-windows-arm64:
     runs-on: windows-11-arm
+    env:
+      CGO_ENABLED: 0
     defaults:
       run:
         working-directory: cli
